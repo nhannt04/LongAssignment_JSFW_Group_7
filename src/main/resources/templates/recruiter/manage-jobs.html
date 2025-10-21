@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            min-width: 250px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+        .sidebar .nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .user-profile {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #007bff;
+            margin-bottom: 10px;
+        }
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        .user-email {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        .logout-section {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        .logout-btn {
+            width: 100%;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div th:replace="~{recruiter/left-bar :: sidebar}"></div>
+
+<!-- Main Content -->
+<div class="content">
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Job Management Section -->
+    <section th:fragment="jobs-content">
+        <h2>Manage Jobs</h2>
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createJobModal">Create New Job</button>
+
+        <!-- Job List -->
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Tiêu đề</th>
+                <th>Vị trí</th>
+                <th>Loại công việc</th>
+                <th>Trạng thái</th>
+                <th>Hạn nộp</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody id="jobList">
+            <tr th:if="${jobs == null or jobs.isEmpty()}">
+                <td colspan="6" class="text-center text-muted">Chưa có công việc nào. Nhấn "Tạo công việc mới" để bắt đầu.</td>
+            </tr>
+            <tr th:each="job : ${jobs}">
+                <td th:text="${job.title}">Job Title</td>
+                <td th:text="${job.location}">Location</td>
+                <td th:text="${job.jobType}">Job Type</td>
+                <td>
+                    <span th:if="${job.status == 'Open'}" class="badge bg-success" th:text="${job.status}">Open</span>
+                    <span th:if="${job.status == 'Closed'}" class="badge bg-secondary" th:text="${job.status}">Closed</span>
+                </td>
+                <td th:text="${#temporals.format(job.deadline, 'dd/MM/yyyy')}">Deadline</td>
+                <td>
+                    <button class="btn btn-sm btn-info" 
+                            th:data-job-title="${job.title}"
+                            th:data-job-description="${job.description}"
+                            th:data-job-requirements="${job.requirements}"
+                            th:data-job-salary="${job.salaryRange}"
+                            th:data-job-location="${job.location}"
+                            th:data-job-category="${job.category.categoryName}"
+                            th:data-job-deadline="${#temporals.format(job.deadline, 'dd/MM/yyyy')}"
+                            th:data-job-type="${job.jobType}"
+                            th:data-job-status="${job.status}"
+                            onclick="viewJob(event)"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#viewJobModal">
+                        Chi tiết
+                    </button>
+                    <button class="btn btn-sm btn-warning edit-job-btn" 
+                            th:data-job-id="${job.id}"
+                            th:data-job-title="${job.title}"
+                            th:data-job-description="${job.description}"
+                            th:data-job-requirements="${job.requirements}"
+                            th:data-job-salary="${job.salaryRange}"
+                            th:data-job-location="${job.location}"
+                            th:data-job-category="${job.category.id}"
+                            th:data-job-deadline="${job.deadline}"
+                            th:data-job-type="${job.jobType}"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#editJobModal"
+                            onclick="editJob(event)">
+                        Sửa
+                    </button>
+                    <button th:if="${job.status == 'Open'}" 
+                            class="btn btn-sm btn-secondary" 
+                            th:data-job-id="${job.id}"
+                            onclick="closeJob(event)">
+                        Đóng
+                    </button>
+                    <button class="btn btn-sm btn-danger" 
+                            th:data-job-id="${job.id}"
+                            onclick="deleteJob(event)">
+                        Xóa
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Create Job Modal -->
+        <div class="modal fade" id="createJobModal" tabindex="-1" aria-labelledby="createJobModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createJobModalLabel">Create New Job</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="createJobForm" action="/recruiter/jobs" method="post">
+                            <div class="mb-3">
+                                <label for="jobTitle" class="form-label">Tiêu đề công việc</label>
+                                <input type="text" class="form-control" id="jobTitle" name="title" placeholder="Ví dụ: Senior Java Developer" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobDescription" class="form-label">Mô tả công việc</label>
+                                <textarea class="form-control" id="jobDescription" name="description" rows="3" placeholder="Mô tả chi tiết về công việc..." required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobRequirements" class="form-label">Yêu cầu</label>
+                                <textarea class="form-control" id="jobRequirements" name="requirements" rows="3" placeholder="Các yêu cầu về kỹ năng, kinh nghiệm..." required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobSalary" class="form-label">Mức lương</label>
+                                <input type="text" class="form-control" id="jobSalary" name="salaryRange" placeholder="Ví dụ: 1000-1500 USD" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobLocation" class="form-label">Vị trí</label>
+                                <input type="text" class="form-control" id="jobLocation" name="location" placeholder="Ví dụ: Hà Nội, TP.HCM" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobCategory" class="form-label">Danh mục</label>
+                                <select class="form-select" id="jobCategory" name="categoryId" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="category : ${jobCategories}" 
+                                            th:value="${category.id}" 
+                                            th:text="${category.categoryName}">Category</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobDeadline" class="form-label">Hạn nộp hồ sơ</label>
+                                <input type="date" class="form-control" id="jobDeadline" name="deadline" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobType" class="form-label">Loại công việc</label>
+                                <select class="form-select" id="jobType" name="jobType" required>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Remote">Remote</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Tạo công việc</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Job Modal -->
+        <div class="modal fade" id="editJobModal" tabindex="-1" aria-labelledby="editJobModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editJobModalLabel">Sửa công việc</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editJobForm" action="/recruiter/jobs/update" method="post">
+                            <input type="hidden" id="editJobId" name="jobId">
+                            <div class="mb-3">
+                                <label for="editJobTitle" class="form-label">Tiêu đề công việc</label>
+                                <input type="text" class="form-control" id="editJobTitle" name="title" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobDescription" class="form-label">Mô tả công việc</label>
+                                <textarea class="form-control" id="editJobDescription" name="description" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobRequirements" class="form-label">Yêu cầu</label>
+                                <textarea class="form-control" id="editJobRequirements" name="requirements" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobSalary" class="form-label">Mức lương</label>
+                                <input type="text" class="form-control" id="editJobSalary" name="salaryRange" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobLocation" class="form-label">Vị trí</label>
+                                <input type="text" class="form-control" id="editJobLocation" name="location" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobCategory" class="form-label">Danh mục</label>
+                                <select class="form-select" id="editJobCategory" name="categoryId" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="category : ${jobCategories}" 
+                                            th:value="${category.id}" 
+                                            th:text="${category.categoryName}">Category</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobDeadline" class="form-label">Hạn nộp hồ sơ</label>
+                                <input type="date" class="form-control" id="editJobDeadline" name="deadline" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editJobType" class="form-label">Loại công việc</label>
+                                <select class="form-select" id="editJobType" name="jobType" required>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Remote">Remote</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Job Modal -->
+        <div class="modal fade" id="viewJobModal" tabindex="-1" aria-labelledby="viewJobModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="viewJobModalLabel">Chi tiết công việc</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="viewJobContent">
+                        <!-- Content will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Bootstrap JS and Popper.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{recruiter/left-bar :: sidebar-script}"></script>
+<script th:fragment="jobs-script">
+    // Job management functions
+    function editJob(event) {
+        const button = event.target;
+        const id = button.getAttribute('data-job-id');
+        const title = button.getAttribute('data-job-title');
+        const description = button.getAttribute('data-job-description');
+        const requirements = button.getAttribute('data-job-requirements');
+        const salary = button.getAttribute('data-job-salary');
+        const location = button.getAttribute('data-job-location');
+        const categoryId = button.getAttribute('data-job-category');
+        const deadline = button.getAttribute('data-job-deadline');
+        const jobType = button.getAttribute('data-job-type');
+        
+        document.getElementById('editJobId').value = id;
+        document.getElementById('editJobTitle').value = title;
+        document.getElementById('editJobDescription').value = description;
+        document.getElementById('editJobRequirements').value = requirements;
+        document.getElementById('editJobSalary').value = salary;
+        document.getElementById('editJobLocation').value = location;
+        document.getElementById('editJobCategory').value = categoryId;
+        document.getElementById('editJobDeadline').value = deadline;
+        document.getElementById('editJobType').value = jobType;
+    }
+
+    function deleteJob(event) {
+        const button = event.target;
+        const jobId = button.getAttribute('data-job-id');
+        
+        if (confirm('Bạn có chắc chắn muốn xóa công việc này?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/recruiter/jobs/delete';
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'jobId';
+            input.value = jobId;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function closeJob(event) {
+        const button = event.target;
+        const jobId = button.getAttribute('data-job-id');
+        
+        if (confirm('Bạn có chắc chắn muốn đóng công việc này?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/recruiter/jobs/close';
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'jobId';
+            input.value = jobId;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function viewJob(event) {
+        const button = event.target;
+        const title = button.getAttribute('data-job-title');
+        const description = button.getAttribute('data-job-description');
+        const requirements = button.getAttribute('data-job-requirements');
+        const salary = button.getAttribute('data-job-salary');
+        const location = button.getAttribute('data-job-location');
+        const category = button.getAttribute('data-job-category');
+        const deadline = button.getAttribute('data-job-deadline');
+        const jobType = button.getAttribute('data-job-type');
+        const status = button.getAttribute('data-job-status');
+        
+        const content = `
+            <div class="row">
+                <div class="col-12">
+                    <h5 class="text-primary mb-3">${title}</h5>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-secondary"><i class="bi bi-info-circle"></i> Thông tin chung</h6>
+                        <div class="ps-3">
+                            <p class="mb-2"><strong>Vị trí:</strong> ${location}</p>
+                            <p class="mb-2"><strong>Loại công việc:</strong> ${jobType}</p>
+                            <p class="mb-2"><strong>Danh mục:</strong> ${category}</p>
+                            <p class="mb-2"><strong>Mức lương:</strong> ${salary}</p>
+                            <p class="mb-2"><strong>Trạng thái:</strong> 
+                                <span class="badge ${status === 'Open' ? 'bg-success' : 'bg-secondary'}">${status}</span>
+                            </p>
+                            <p class="mb-2"><strong>Hạn nộp hồ sơ:</strong> ${deadline}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-secondary"><i class="bi bi-file-text"></i> Mô tả công việc</h6>
+                        <div class="ps-3">
+                            <p class="text-justify">${description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-secondary"><i class="bi bi-check-circle"></i> Yêu cầu</h6>
+                        <div class="ps-3">
+                            <p class="text-justify">${requirements}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('viewJobContent').innerHTML = content;
+    }
+</script>
+</body>
+</html>

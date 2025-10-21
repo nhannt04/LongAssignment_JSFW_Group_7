@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<!-- Sidebar Fragment -->
+<div class="sidebar" th:fragment="sidebar">
+    <!-- User Profile Section -->
+    <div class="user-profile">
+        <img th:if="${base64Image != null}"
+             th:src="'data:image/jpeg;base64,' + ${base64Image}"
+             alt="User Avatar" 
+             class="user-avatar">
+
+        <img th:if="${base64Image == null}"
+             src="https://via.placeholder.com/80" 
+             alt="Default Avatar" 
+             class="user-avatar">
+
+        <p class="user-name" th:text="${user.fullname}">User Name</p>
+        <p class="user-email" th:text="${user.email}">user@example.com</p>
+    </div>
+    
+
+    <h4 class="mb-3">Recruiter Dashboard</h4>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/recruiter/manage-jobs" data-page="jobs">Jobs</a>
+        <a class="nav-link" href="/recruiter/applications" data-page="applications">Applications</a>
+        <a class="nav-link" href="/recruiter/company" data-page="company">Company Profile</a>
+        <a class="nav-link" href="/recruiter/reports" data-page="reports">Reports</a>
+        <a class="nav-link" href="/profile" data-page="profile">Profile</a>
+    </nav>
+    
+    <!-- Logout Section -->
+    <div class="logout-section">
+        <form action="/logout" method="post">
+            <button type="submit" class="logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Đăng xuất
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Sidebar Script Fragment -->
+<script th:fragment="sidebar-script">
+    // Highlight active menu based on current URL
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.sidebar .nav-link');
+        
+        navLinks.forEach(link => {
+            // Remove active class from all links
+            link.classList.remove('active');
+            
+            // Add active class to matching link
+            const linkPath = link.getAttribute('href');
+            if (currentPath.includes(linkPath) || 
+                (currentPath.includes('jobs') && linkPath.includes('jobs')) ||
+                (currentPath.includes('applications') && linkPath.includes('applications')) ||
+                (currentPath.includes('company') && linkPath.includes('company')) ||
+                (currentPath.includes('reports') && linkPath.includes('reports')) ||
+                (currentPath.includes('profile') && linkPath.includes('profile'))) {
+                link.classList.add('active');
+            }
+        });
+        
+        // If no match found, set first link (Jobs) as active
+        const hasActive = Array.from(navLinks).some(link => link.classList.contains('active'));
+        if (!hasActive && navLinks.length > 0) {
+            navLinks[0].classList.add('active');
+        }
+    });
+</script>
+</body>
+</html>
