@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Management</title>
+</head>
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    tr:hover {
+        background-color: #f5f5f5;
+    }
+    a {
+        color: #007bff;
+        text-decoration: none;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+    body {
+       margin-left: 300px   ;
+
+    }
+    select {
+        width: 80%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    button{
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+
+    }
+    button:hover {
+        background-color: #ddd;
+    }
+
+</style>
+<body>
+<div th:replace="~{admin/sidebar :: sidebar}"></div>
+<h2>User Management</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>ID</th>
+        <th>fullname</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    <tr th:each="u : ${users}">
+        <td th:text="${u.id}"></td>
+        <td th:text="${u.fullname}"></td>
+        <td th:text="${u.email}"></td>
+        <td th:text="${u.phone}"></td>
+
+        <td class="role">
+            <form th:action="@{'/admin/user-management/update-role/' + ${u.id}}" method="post" style="display:inline;">
+                <input type="hidden" name="userId" th:value="${u.id}" />
+
+                <select name="role">
+                    <option th:each="r : ${roles}"
+                            th:value="${r}"
+                            th:text="${r}"
+                            th:selected="${r == u.role}">
+                    </option>
+                </select>
+
+                <button type="submit"
+                        onclick="return confirm('Are you sure you want to update this user\'s role?');">
+                    Update
+                </button>
+            </form>
+        </td>
+
+        <td th:text="${u.isActive ? 'Active' : 'Locked'}"></td>
+
+        <td>
+            <a th:if="${u.isActive}" th:href="@{'/admin/user-management/deactivate/' + ${u.id}}">🔒 Deactivate</a>
+            <a th:if="${!u.isActive}" th:href="@{'/admin/user-management/activate/' + ${u.id}}">🔓 Activate</a>
+        </td>
+
+    </tr>
+</table>
+
+</body>
+</html>
