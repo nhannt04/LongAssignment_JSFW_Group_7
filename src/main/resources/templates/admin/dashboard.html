@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard</title>
+</head>
+<style>
+    body {
+        margin-left: 300px;
+    }
+
+    .dashboard {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .box {
+        width: 300px;
+        height: 200px;
+        margin: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        flex-direction: column;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+</style>
+<body>
+
+<div th:replace="~{admin/sidebar :: sidebar}"></div>
+
+<h2>Dashboard Overview</h2>
+
+<div class="dashboard ">
+    <div class="box">
+        <h3>Total Users</h3>
+        <p th:text="${userCount}">0</p>
+    </div>
+
+    <div class="box">
+        <h3>Total Companies</h3>
+        <p th:text="${companyCount}">0</p>
+    </div>
+
+    <div class="box">
+        <h3>Total Jobs</h3>
+        <p th:text="${jobCount}">0</p>
+    </div>
+
+    <div class="box">
+        <h3>Total Candidates</h3>
+        <p th:text="${candidateCount}">0</p>
+    </div>
+</div>
+</body>
+</html>
