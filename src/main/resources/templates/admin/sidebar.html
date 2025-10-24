@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sidebar</title>
+</head>
+
+<body>
+<div class="main" th:fragment="sidebar">
+        <style>
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                /*max-width: 250px;*/
+                background-color: #f8f9fa;
+                padding: 20px;
+            }
+            .sidebar .nav-link {
+                padding: 10px;
+                border-radius: 5px;
+                margin-bottom: 5px;
+            }
+            .nav-link{
+                background-color: #d0e2fa;
+                text-decoration: none;
+                color: #333;
+                display: flex;
+                padding: 10px;
+                border-radius: 5px;
+                margin-bottom: 10px;
+            }
+            .user-avatar{
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 3px solid #007bff;
+                margin-bottom: 10px;
+            }
+
+            .user-profile{
+                text-align: center;
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid #dee2e6;
+            }
+            .user-name{
+                font-size: 16px;
+                font-weight: 600;
+                color: #333;
+                margin: 0;
+            }
+            .user-email{
+                font-size: 12px;
+                color: #6c757d;
+                margin: 0;
+            }
+            .logout-section{
+                margin-top: auto;
+                padding-top: 15px;
+                border-top: 1px solid #dee2e6;
+            }
+            .logout-btn{
+                width: 100%;
+                background-color: #3591dc;
+                color: white;
+                border: none;
+                padding: 10px;
+                border-radius: 5px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.3s;
+            }
+            .logout-btn:hover{
+                background-color: #29bfae;
+            }
+        </style>
+        <div class="sidebar">
+
+            <div class="user-profile">
+                <img th:if="${base64Image != null}"
+                     th:src="'data:image/jpeg;base64,' + ${base64Image}"
+                     alt="User Avatar"
+                     class="user-avatar">
+
+                <img th:if="${base64Image == null}"
+                     src="https://via.placeholder.com/80"
+                     alt="Default Avatar"
+                     class="user-avatar">
+
+                <p class="user-name" th:text="${user.fullname}">User Name</p>
+                <p class="user-email" th:text="${user.email}">user@example.com</p>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link" href="/admin/home">Dashboard</a>
+                <a class="nav-link" href="/admin/user-management/list">User Management</a>
+                <a class="nav-link" href="/admin/job-categories/list">Job Category Management</a>
+
+            </nav>
+            <div class="logout-section">
+                <form action="/logout" method="post">
+                    <button type="submit" class="logout-btn">
+                        <i class="bi bi-box-arrow-left"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+</body>
+</html>
