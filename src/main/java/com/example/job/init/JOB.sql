@@ -6,8 +6,7 @@ use JOB;
 go
 
 
-
-delete from company
+select * from users
 -- bảng người dùng
 create table users (
     user_id int identity(1,1) primary key,

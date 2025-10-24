@@ -99,32 +99,81 @@
 
     <!-- Reports Section -->
     <section th:fragment="reports-content">
-        <h2>Reports</h2>
-        <div class="card">
+        <h2 class="mb-4">
+            <i class="bi bi-bar-chart-line"></i> Báo cáo thống kê
+        </h2>
+        
+        <!-- Empty state -->
+        <div th:if="${reports == null or reports.isEmpty()}" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Chưa có dữ liệu báo cáo.
+        </div>
+        
+        <!-- Reports table -->
+        <div th:unless="${reports == null or reports.isEmpty()}" class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up"></i> Thống kê đơn ứng tuyển theo công việc
+                </h5>
+            </div>
             <div class="card-body">
-                <h5 class="card-title">Application Statistics</h5>
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th>Job Title</th>
-                        <th>Total Applications</th>
-                        <th>Pending</th>
-                        <th>Reviewed</th>
-                        <th>Accepted</th>
-                        <th>Rejected</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>Software Engineer</td>
-                        <td>10</td>
-                        <td>5</td>
-                        <td>3</td>
-                        <td>1</td>
-                        <td>1</td>
-                    </tr>
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th><i class="bi bi-briefcase"></i> Công việc</th>
+                            <th class="text-center"><i class="bi bi-file-earmark-text"></i> Tổng</th>
+                            <th class="text-center"><i class="bi bi-clock"></i> Pending</th>
+                            <th class="text-center"><i class="bi bi-eye"></i> Reviewed</th>
+                            <th class="text-center"><i class="bi bi-check-circle"></i> Accepted</th>
+                            <th class="text-center"><i class="bi bi-x-circle"></i> Rejected</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="report, iterStat : ${reports}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td>
+                                <strong th:text="${report.jobTitle}">Tên công việc</strong>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary" th:text="${report.totalApplications}">0</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-warning" th:text="${report.pending}">0</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info" th:text="${report.reviewed}">0</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success" th:text="${report.accepted}">0</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-danger" th:text="${report.rejected}">0</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                        <tr>
+                            <th colspan="2" class="text-end">Tổng cộng:</th>
+                            <th class="text-center">
+                                <span class="badge bg-primary" th:text="${#lists.isEmpty(reports) ? 0 : #aggregates.sum(reports.![totalApplications])}">0</span>
+                            </th>
+                            <th class="text-center">
+                                <span class="badge bg-warning" th:text="${#lists.isEmpty(reports) ? 0 : #aggregates.sum(reports.![pending])}">0</span>
+                            </th>
+                            <th class="text-center">
+                                <span class="badge bg-info" th:text="${#lists.isEmpty(reports) ? 0 : #aggregates.sum(reports.![reviewed])}">0</span>
+                            </th>
+                            <th class="text-center">
+                                <span class="badge bg-success" th:text="${#lists.isEmpty(reports) ? 0 : #aggregates.sum(reports.![accepted])}">0</span>
+                            </th>
+                            <th class="text-center">
+                                <span class="badge bg-danger" th:text="${#lists.isEmpty(reports) ? 0 : #aggregates.sum(reports.![rejected])}">0</span>
+                            </th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
     </section>
