@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Base64;
+
 import static com.example.job.enums.Role.*;
 
 @Controller
@@ -33,13 +35,13 @@ public class LoginController {
                 redirectAttributes.addFlashAttribute("errorMessage", "Tài khoản của bạn đã bị khóa");
                 return "redirect:/login";
             }
-            String base64Image = java.util.Base64.getEncoder().encodeToString(user.getImg());
+            String base64Image =  Base64.getEncoder().encodeToString(user.getImg());
             redirectAttributes.addFlashAttribute("base64Image", base64Image);
             switch (user.getRole()) {
                 case ADMIN:
                     return "redirect:/admin/home";
                 case CANDIDATE:
-                    return "redirect:/candidate/home";
+                    return "redirect:/candidate/jobs";
                 case RECRUITER:
                     return "redirect:/recruiter/manage-jobs";
                 default:

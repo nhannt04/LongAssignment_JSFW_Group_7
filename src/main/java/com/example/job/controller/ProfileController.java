@@ -28,6 +28,16 @@ public class ProfileController {
         model.addAttribute("base64Image", base64Image);
         return "/recruiter/profile";
     }
+
+    @GetMapping("/profileC")
+    public String profileFormC(Model model) {
+        User user = httpSession.getUser();
+        model.addAttribute("user", user);
+        String base64Image = httpSession.getBase64Image(user);
+        model.addAttribute("base64Image", base64Image);
+        return "/candidate/profile";
+    }
+
     @PostMapping("/update-profile")
     public String updateProfile(@RequestParam("fullname") String fullname,
                                 @RequestParam("email") String email,

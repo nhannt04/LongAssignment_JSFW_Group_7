@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Candidate Profile</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            min-width: 250px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+        .sidebar .nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .user-profile {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #007bff;
+            margin-bottom: 10px;
+        }
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        .user-email {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        .logout-section {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        .logout-btn {
+            width: 100%;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div th:replace="~{candidate/left-bar :: sidebar}"></div>
+
+<!-- Main Content -->
+<div class="content">
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Candidate Profile Section -->
+    <section th:fragment="candidate-content">
+        <h2 class="mb-4">Thông tin Candidate</h2>
+        
+        <div class="card">
+            <div class="card-body">
+                <form id="candidateForm" th:action="@{/candidate/my-candidates}" method="post" enctype="multipart/form-data">
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="dateOfBirth" class="form-label">
+                                    <i class="bi bi-calendar3"></i> Ngày sinh
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="dateOfBirth" 
+                                       name="dateOfBirth" 
+                                       th:value="${candidate != null ? candidate.dateOfBirth : ''}">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address" class="form-label">
+                                    <i class="bi bi-geo-alt"></i> Địa chỉ
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="address" 
+                                       name="address" 
+                                       th:value="${candidate != null ? candidate.address : ''}"
+                                       placeholder="Nhập địa chỉ của bạn">
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="experience" class="form-label">
+                                    <i class="bi bi-briefcase"></i> Kinh nghiệm làm việc
+                                </label>
+                                <textarea class="form-control" 
+                                          id="experience" 
+                                          name="experience" 
+                                          rows="10"
+                                          placeholder="Mô tả kinh nghiệm làm việc của bạn...&#10;&#10;Ví dụ:&#10;- 2 năm làm Java Developer tại Công ty ABC&#10;- 1 năm làm Frontend Developer tại Công ty XYZ&#10;- Có kinh nghiệm với Spring Boot, ReactJS..."
+                                          th:text="${candidate != null ? candidate.experience : ''}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload CV File -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="cvFile" class="form-label">
+                                    <i class="bi bi-file-earmark-arrow-up"></i> Tải lên CV (PDF, DOC, DOCX)
+                                </label>
+                                <input type="file" 
+                                       class="form-control" 
+                                       id="cvFile" 
+                                       name="cvFile" 
+                                       accept=".pdf,.doc,.docx">
+                                <div class="form-text">File CV sẽ được lưu và sử dụng khi ứng tuyển</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Resume -->
+                    <div th:if="${candidate != null and candidate.resumeUrl != null and candidate.resumeUrl != ''}" 
+                         class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        CV hiện tại: 
+                        <a th:href="${candidate.resumeUrl}" target="_blank" class="alert-link">
+                            Xem CV <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lưu thông tin
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetCandidateForm()">
+                            <i class="bi bi-x-circle"></i> Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Bootstrap JS and Popper.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{candidate/left-bar :: sidebar-script}"></script>
+<script th:fragment="candidate-script">
+    function resetCandidateForm() {
+        if (confirm('Bạn có chắc muốn hủy các thay đổi?')) {
+            location.reload();
+        }
+    }
+
+    // Form validation
+    document.getElementById('candidateForm').addEventListener('submit', function(e) {
+        const cvFile = document.getElementById('cvFile').files[0];
+        
+        // Validate file size (max 5MB)
+        if (cvFile && cvFile.size > 5 * 1024 * 1024) {
+            e.preventDefault();
+            alert('File CV không được vượt quá 5MB!');
+            return false;
+        }
+        
+        // Validate file type
+        if (cvFile) {
+            const allowedTypes = ['.pdf', '.doc', '.docx'];
+            const fileName = cvFile.name.toLowerCase();
+            const isValidType = allowedTypes.some(type => fileName.endsWith(type));
+            
+            if (!isValidType) {
+                e.preventDefault();
+                alert('Chỉ chấp nhận file PDF, DOC, hoặc DOCX!');
+                return false;
+            }
+        }
+    });
+</script>
+</body>
+</html>

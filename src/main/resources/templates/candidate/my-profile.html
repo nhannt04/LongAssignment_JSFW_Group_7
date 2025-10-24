@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            min-width: 250px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+        .sidebar .nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .user-profile {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #007bff;
+            margin-bottom: 10px;
+        }
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        .user-email {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        .logout-section {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        .logout-btn {
+            width: 100%;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div th:replace="~{candidate/left-bar :: sidebar}"></div>
+
+<!-- Main Content -->
+<div class="content">
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Profile Management Section -->
+    <section th:fragment="profile-content">
+        <h2>My Profile</h2>
+        <div class="card">
+            <div class="card-body">
+                <form id="profileForm" action="/candidate/profile" method="post" enctype="multipart/form-data">
+                    <div class="row">
+                        <!-- Avatar Preview -->
+                        <div class="col-md-3 text-center mb-3">
+                            <img th:if="${base64Image != null}" 
+                                 th:src="'data:image/jpeg;base64,' + ${base64Image}" 
+                                 alt="Current Avatar" 
+                                 class="img-thumbnail mb-2"
+                                 id="avatarPreview"
+                                 style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px;">
+                            <img th:if="${base64Image == null}" 
+                                 src="https://via.placeholder.com/150" 
+                                 alt="Default Avatar" 
+                                 class="img-thumbnail mb-2"
+                                 id="avatarPreview"
+                                 style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px;">
+                            <div>
+                                <label for="avatarFile" class="btn btn-sm btn-outline-primary">Đổi ảnh</label>
+                                <input type="file" id="avatarFile" name="imageFile" class="d-none" accept="image/*" onchange="previewAvatar(event)">
+                            </div>
+                        </div>
+
+                        <!-- Profile Form -->
+                        <div class="col-md-9">
+                            <div class="mb-3">
+                                <label for="candidateName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="candidateName" name="fullname" th:value="${user.fullname}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidateEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="candidateEmail" name="email" th:value="${user.email}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidatePhone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="candidatePhone" name="phone" th:value="${user.phone}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidateAddress" class="form-label">Address</label>
+                                <input type="text" class="form-control" id="candidateAddress" name="address" value="123 Main St, City">
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidateDob" class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control" id="candidateDob" name="dateOfBirth" value="1990-01-01">
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidateExperience" class="form-label">Experience</label>
+                                <textarea class="form-control" id="candidateExperience" name="experience" rows="4">3 years as a Software Engineer...</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="candidateCvFile" class="form-label">Upload CV (PDF, DOC, DOCX)</label>
+                                <input type="file" class="form-control" id="candidateCvFile" name="cvFile" accept=".pdf,.doc,.docx">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Bootstrap JS and Popper.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{candidate/left-bar :: sidebar-script}"></script>
+<script th:fragment="profile-script">
+    // Profile form functions
+    function previewAvatar(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatarPreview').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function resetProfileForm() {
+        document.getElementById('profileForm').reset();
+        location.reload();
+    }
+
+    // Profile form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        const cvFile = document.getElementById('candidateCvFile').files[0];
+        if (cvFile) {
+            console.log('CV file uploaded:', cvFile.name);
+        }
+    });
+</script>
+</body>
+</html>

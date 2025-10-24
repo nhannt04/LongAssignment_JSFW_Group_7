@@ -99,47 +99,135 @@
 
     <!-- Application Management Section -->
     <section th:fragment="applications-content">
-        <h2>Manage Applications</h2>
-        <table class="table table-striped">
-            <thead>
-            <tr>
-                <th>Applicant</th>
-                <th>Job Title</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody id="applicationList">
-            <tr>
-                <td>John Doe</td>
-                <td>Software Engineer</td>
-                <td>Pending</td>
-                <td>
-                    <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#viewApplicationModal">View Details</button>
-                    <select class="form-select form-select-sm d-inline w-auto" onchange="updateApplicationStatus(this)">
-                        <option value="Pending">Pending</option>
-                        <option value="Reviewed">Reviewed</option>
-                        <option value="Accepted">Accepted</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <h2 class="mb-4">
+            <i class="bi bi-file-earmark-text"></i> Quản lý đơn ứng tuyển
+        </h2>
+        
+        <!-- Empty state -->
+        <div th:if="${applications == null or applications.isEmpty()}" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Chưa có đơn ứng tuyển nào.
+        </div>
+        
+        <!-- Applications table -->
+        <div th:unless="${applications == null or applications.isEmpty()}" class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-primary">
+                <tr>
+                    <th>#</th>
+                    <th><i class="bi bi-person"></i> Ứng viên</th>
+                    <th><i class="bi bi-briefcase"></i> Công việc</th>
+                    <th><i class="bi bi-calendar"></i> Ngày nộp</th>
+                    <th><i class="bi bi-flag"></i> Trạng thái</th>
+                    <th><i class="bi bi-gear"></i> Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app, iterStat : ${applications}">
+                    <td th:text="${iterStat.count}">1</td>
+                    <td>
+                        <strong th:text="${app.candidate.user.fullname}">Tên ứng viên</strong><br>
+                        <small class="text-muted">
+                            <i class="bi bi-envelope"></i> 
+                            <span th:text="${app.candidate.user.email}">email@example.com</span>
+                        </small><br>
+                        <small class="text-muted" th:if="${app.candidate.user.phone != null}">
+                            <i class="bi bi-telephone"></i> 
+                            <span th:text="${app.candidate.user.phone}">0123456789</span>
+                        </small>
+                    </td>
+                    <td>
+                        <strong th:text="${app.job.title}">Tên công việc</strong><br>
+                        <small class="text-muted" th:text="${app.job.location}">Địa điểm</small>
+                    </td>
+                    <td th:text="${#temporals.format(app.appliedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                    <td>
+                        <span class="badge" 
+                              th:classappend="${app.status == 'Pending' ? 'bg-warning' : 
+                                             (app.status == 'Reviewed' ? 'bg-info' : 
+                                             (app.status == 'Accepted' ? 'bg-success' : 'bg-danger'))}"
+                              th:text="${app.status}">Pending</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-info" 
+                                th:data-app-id="${app.id}"
+                                th:data-candidate-name="${app.candidate.user.fullname}"
+                                th:data-job-title="${app.job.title}"
+                                th:data-cover-letter="${app.coverLetter}"
+                                th:data-resume-url="${app.candidate.resumeUrl}"
+                                th:data-experience="${app.candidate.experience}"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#viewApplicationModal"
+                                onclick="viewApplicationDetails(this)">
+                            <i class="bi bi-eye"></i> Xem
+                        </button>
+                        
+                        <!-- Form update status -->
+                        <form th:action="@{/recruiter/applications/update-status}" 
+                              method="post" 
+                              style="display: inline-block;">
+                            <input type="hidden" name="applicationId" th:value="${app.id}">
+                            <select name="status" 
+                                    class="form-select form-select-sm d-inline w-auto" 
+                                    th:data-current="${app.status}"
+                                    onchange="this.form.submit()">
+                                <option value="Pending" th:selected="${app.status == 'Pending'}">Pending</option>
+                                <option value="Reviewed" th:selected="${app.status == 'Reviewed'}">Reviewed</option>
+                                <option value="Accepted" th:selected="${app.status == 'Accepted'}">Accepted</option>
+                                <option value="Rejected" th:selected="${app.status == 'Rejected'}">Rejected</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
         <!-- View Application Modal -->
         <div class="modal fade" id="viewApplicationModal" tabindex="-1" aria-labelledby="viewApplicationModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="viewApplicationModalLabel">Application Details</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="viewApplicationModalLabel">
+                            <i class="bi bi-file-earmark-text"></i> Chi tiết đơn ứng tuyển
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <h6>Cover Letter</h6>
-                        <p id="coverLetter">Sample cover letter content...</p>
-                        <h6>CV</h6>
-                        <p id="cvContent">Sample CV content...</p>
+                        <div class="mb-3">
+                            <h6><i class="bi bi-person"></i> Ứng viên:</h6>
+                            <p id="candidateName" class="text-muted">Tên ứng viên</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="bi bi-briefcase"></i> Công việc:</h6>
+                            <p id="jobTitle" class="text-muted">Tên công việc</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="bi bi-file-earmark-text"></i> Cover Letter:</h6>
+                            <div id="coverLetter" class="alert alert-light">
+                                <a href="#" id="coverLetterLink" target="_blank">
+                                    <i class="bi bi-download"></i> Tải xuống Cover Letter
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="bi bi-file-earmark-person"></i> CV:</h6>
+                            <div id="cvContent" class="alert alert-light">
+                                <a href="#" id="resumeLink" target="_blank">
+                                    <i class="bi bi-download"></i> Tải xuống CV
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="bi bi-clipboard"></i> Kinh nghiệm:</h6>
+                            <p id="experience" class="text-muted" style="white-space: pre-wrap;">Chưa có thông tin</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
                     </div>
                 </div>
             </div>
@@ -151,10 +239,40 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:replace="~{recruiter/left-bar :: sidebar-script}"></script>
 <script th:fragment="applications-script">
-    function updateApplicationStatus(selectElement) {
-        const status = selectElement.value;
-        alert(`Application status updated to: ${status}`);
-        // Add logic to update application status in backend
+    // Xem chi tiết application
+    function viewApplicationDetails(button) {
+        const candidateName = button.getAttribute('data-candidate-name');
+        const jobTitle = button.getAttribute('data-job-title');
+        const coverLetter = button.getAttribute('data-cover-letter');
+        const resumeUrl = button.getAttribute('data-resume-url');
+        const experience = button.getAttribute('data-experience');
+        
+        // Cập nhật modal
+        document.getElementById('candidateName').textContent = candidateName;
+        document.getElementById('jobTitle').textContent = jobTitle;
+        
+        // Cover Letter
+        if (coverLetter && coverLetter !== 'null' && coverLetter !== '') {
+            document.getElementById('coverLetterLink').href = coverLetter;
+            document.getElementById('coverLetter').style.display = 'block';
+        } else {
+            document.getElementById('coverLetter').innerHTML = '<p class="text-muted">Chưa có cover letter</p>';
+        }
+        
+        // Resume/CV
+        if (resumeUrl && resumeUrl !== 'null' && resumeUrl !== '') {
+            document.getElementById('resumeLink').href = resumeUrl;
+            document.getElementById('cvContent').style.display = 'block';
+        } else {
+            document.getElementById('cvContent').innerHTML = '<p class="text-muted">Chưa có CV</p>';
+        }
+        
+        // Experience
+        if (experience && experience !== 'null' && experience !== '') {
+            document.getElementById('experience').textContent = experience;
+        } else {
+            document.getElementById('experience').textContent = 'Chưa có thông tin kinh nghiệm';
+        }
     }
 </script>
 </body>
